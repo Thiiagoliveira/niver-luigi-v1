@@ -16,7 +16,7 @@
     </header>
 
     <div class="world-stack" [style.transform]="'translate3d(0, -' + state().camera + 'px, 0)'">
-      <section class="world world-one" aria-label="Primeiro cenário: mundo das colinas" [attr.aria-hidden]="state().progress > 0.65">
+      <section class="world world-one" aria-label="Primeiro cenário: mundo das colinas" [attr.aria-hidden]="state().progress > 0.65" [attr.inert]="state().progress > 0.65 ? '' : null">
         <app-paper-cut-scene [progress]="state().progress" [reducedMotion]="reducedMotion()" />
         <div class="scene-copy intro-copy">
           <p class="eyebrow"><span></span> UM PEQUENO HERÓI. UM GRANDE DIA.</p>
@@ -30,8 +30,8 @@
         <span class="character-caption" [style.left.px]="metrics().firstPipe" aria-hidden="true">a próxima fase ↓</span>
       </section>
 
-      <section class="world world-two" aria-label="Segundo cenário: mundo da festa" [attr.aria-hidden]="state().progress < 0.49">
-        <app-paper-cut-scene [party]="true" [progress]="state().progress - 0.65" [reducedMotion]="reducedMotion()" />
+      <section class="world world-two" aria-label="Segundo cenário: mundo da festa" [attr.aria-hidden]="state().progress < 0.49" [attr.inert]="state().progress < 0.49 ? '' : null">
+        <app-party-scene #partyScene [progress]="(state().progress - 0.65) / 0.35" [reducedMotion]="reducedMotion()" />
         <div class="scene-copy party-copy">
           <p class="eyebrow"><span>✦</span> CAPÍTULO 02 · O MELHOR DESTINO</p>
           <h2>A próxima fase:<br><em>celebrar juntos.</em></h2>
@@ -40,7 +40,8 @@
         </div>
         <span class="scene-number" aria-hidden="true">MUNDO<br><b>02</b></span>
         <app-green-pipe [x]="metrics().secondPipe" [ground]="metrics().ground" [width]="metrics().pipeWidth" [height]="metrics().pipeHeight" />
-        <app-luigi-character [pose]="state().second" [height]="metrics().characterHeight" [direction]="direction()" [moving]="moving()" />
+        <app-luigi-character [pose]="state().second" [height]="metrics().characterHeight" [direction]="direction()" [moving]="moving()"
+          [dance]="state().phase === 'party'" [danceActive]="partyScene.dancing" [reducedMotion]="reducedMotion()" />
         <span class="arrival-note" [class.visible]="state().progress >= 0.98">Oba! Você chegou. <span>✦</span></span>
       </section>
     </div>
@@ -55,9 +56,9 @@
         <button (click)="goTo(1)" aria-label="Chegada à festa"><span class="map-dot" [class.done]="state().progress >= 0.98"></span></button>
         <span class="progress-label">{{ (state().progress * 100).toFixed(0).padStart(2, '0') }}<span> / 100</span></span>
       </nav>
-      <button class="motion-toggle" (click)="reducedMotion.set(!reducedMotion())" [attr.aria-pressed]="reducedMotion()" aria-label="Reduzir o efeito parallax">
+      <button class="motion-toggle" (click)="reducedMotion.set(!reducedMotion())" [attr.aria-pressed]="reducedMotion()" aria-label="Reduzir animações e parallax">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6q3-4 6 0t6 0 4 0M2 13q3-4 6 0t6 0 4 0"/></svg>
-        {{ reducedMotion() ? 'Menos movimento' : 'Parallax ativado' }}
+        {{ reducedMotion() ? 'Menos movimento' : 'Animações ativadas' }}
       </button>
     </footer>
   </div>

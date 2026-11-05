@@ -1,0 +1,50 @@
+{
+  "id": "luigi",
+  "label": "Luigi",
+  "atlas": "assets/luigi/dance/color-splash-atlas.png",
+  "frames": 8,
+  "cellWidth": 192,
+  "cellHeight": 272,
+  "duration": 1.6,
+  "note": "Composed relaxed side-to-side dance using four smiling low-hand Color Splash poses. No salute, frightened pose or jump. No rescaling or repainting; constant feet baseline.",
+  "source": "https://www.spriters-resource.com/wii_u/papermariocolorsplash/asset/84039/",
+  "game": "Paper Mario: Color Splash",
+  "contributor": "Random Talking Bush",
+  "original": "ColorSplash-Luigi-sheet.png",
+  "sequence": [
+    "left-open",
+    "left-step",
+    "left-open",
+    "left-step",
+    "right-open",
+    "right-step",
+    "right-open",
+    "right-step"
+  ],
+  "poses": {
+    "left-open": [
+      1,
+      542,
+      172,
+      795
+    ],
+    "left-step": [
+      175,
+      544,
+      324,
+      795
+    ],
+    "right-open": [
+      326,
+      542,
+      496,
+      795
+    ],
+    "right-step": [
+      499,
+      544,
+      649,
+      795
+    ]
+  }
+}

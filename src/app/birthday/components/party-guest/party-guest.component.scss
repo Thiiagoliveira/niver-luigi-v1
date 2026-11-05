@@ -1,0 +1,13 @@
+:host { display:block; width:var(--guest-width, 100px); pointer-events:none; }
+.guest { position:relative; width:100%; --play:paused; }
+.active { --play:running; }
+.dance-body, .frame-window { width:100%; height:100%; }
+.dance-body { position:relative; animation:sway var(--duration) ease-in-out infinite; animation-delay:var(--delay); animation-play-state:var(--play); transform-origin:50% 93%; }
+.frame-window { overflow:hidden; }
+.film { display:block; height:100%; width:calc(var(--frames) * 100%); max-width:none; object-fit:fill;
+  animation:frames var(--duration) steps(var(--frames), end) infinite; animation-delay:var(--delay); animation-play-state:var(--play);
+  filter:drop-shadow(1px 2px 0 #4b332129); }
+.shadow { position:absolute; left:20%; right:20%; bottom:1px; height:6px; border-radius:50%; background:#51392724; filter:blur(1px); }
+.reduced .film, .reduced .dance-body { animation:none; }
+@keyframes frames { from { transform:translateX(0); } to { transform:translateX(-100%); } }
+@keyframes sway { 0%,100% { transform:translateY(0) rotate(-1.5deg); } 25% { transform:translateY(-3px) rotate(0); } 50% { transform:translateY(0) rotate(1.5deg); } 75% { transform:translateY(-2px) rotate(0); } }

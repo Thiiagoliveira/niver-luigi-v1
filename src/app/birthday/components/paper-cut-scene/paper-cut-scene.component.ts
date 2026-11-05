@@ -5,10 +5,8 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './paper-cut-scene.component.html',
   styleUrl: './paper-cut-scene.component.scss',
-  host: { '[class.party]': 'party' },
 })
 export class PaperCutSceneComponent {
-  @Input() party = false;
   @Input() progress = 0;
   @Input() reducedMotion = false;
 

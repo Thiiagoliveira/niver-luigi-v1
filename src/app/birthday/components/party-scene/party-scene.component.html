@@ -1,0 +1,50 @@
+<div class="party-room" role="group" aria-label="Salão de festa de papel com palco, DJ e pista de dança">
+  <div class="wall-panels" [style.transform]="layer(4)" aria-hidden="true"></div>
+  <div class="light-wash green-wash" aria-hidden="true"></div><div class="light-wash pink-wash" aria-hidden="true"></div>
+  <div class="room-trim" aria-hidden="true"></div>
+  <div class="curtains" [style.transform]="layer(8)" aria-hidden="true"><div class="curtain left-curtain"></div><div class="curtain right-curtain"></div><div class="valance"></div></div>
+
+  <div class="ceiling-decor" [style.transform]="layer(12)" aria-hidden="true">
+    <div class="fairy-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="bunting"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="stage-backdrop" [style.transform]="layer(10)" aria-hidden="true"><span class="backdrop-star star-a">✦</span><span class="backdrop-star star-b">✧</span><span class="backdrop-star star-c">✦</span><div class="backdrop-inset"></div></div>
+  <div class="room-floor" aria-hidden="true"><div class="dance-mat"></div></div>
+  <div class="stage-platform" aria-hidden="true"><span></span></div>
+
+  <div class="balloon-bunch bunch-left" [style.transform]="layer(16)" aria-hidden="true"><div class="balloon coral"><i></i></div><div class="balloon gold"><i></i></div><div class="balloon sage"><i></i></div></div>
+  <div class="balloon-bunch bunch-right" [style.transform]="layer(16)" aria-hidden="true"><div class="balloon sage"><i></i></div><div class="balloon coral"><i></i></div><div class="balloon gold"><i></i></div></div>
+
+  <div class="dj-station">
+    <div class="speaker speaker-left" aria-hidden="true"><i></i><b></b><span></span></div>
+    <div class="speaker speaker-right" aria-hidden="true"><i></i><b></b><span></span></div>
+    <app-party-guest class="dj" [sprite]="guests['dj']" [active]="dancing" [reducedMotion]="reducedMotion" [delay]="-0.25" />
+    <svg class="deck-cables" viewBox="0 0 340 140" aria-hidden="true"><path d="M135 72v36q-75 35-133 5M191 72v29q69 37 146 11M153 79v38q50 32 140 12"/></svg>
+    <div class="dj-deck" aria-label="Mesa de DJ de papelão com dois toca-discos">
+      <div class="deck-top" aria-hidden="true">
+        <div class="turntable left-platter"><span class="record"><i></i></span><b class="tonearm"></b></div>
+        <div class="mixer"><div class="slider"><i></i></div><div class="slider"><i></i></div><span class="meter"><i></i><i></i><i></i><i></i></span></div>
+        <div class="turntable right-platter"><span class="record"><i></i></span><b class="tonearm"></b></div>
+        <span class="deck-button button-one"></span><span class="deck-button button-two"></span>
+      </div>
+      <div class="deck-front" aria-hidden="true"><span class="deck-label">DJ TOAD <i>✦</i></span><b></b><b></b></div>
+    </div>
+  </div>
+
+  <app-party-guest class="professor" [sprite]="guests['professor']" [active]="dancing" [reducedMotion]="reducedMotion" [delay]="-0.65" />
+  <app-party-guest class="blue" [sprite]="guests['blue']" [active]="dancing" [reducedMotion]="reducedMotion" [delay]="-0.1" />
+  <app-party-guest class="emcee" [sprite]="guests['emcee']" [active]="dancing" [reducedMotion]="reducedMotion" [delay]="-1.1" />
+  <div class="presenter-podium" aria-hidden="true"></div>
+  <div class="microphone" aria-hidden="true"><i></i><span></span></div>
+
+  <div class="cake-table" aria-hidden="true"><div class="cake"><span class="icing"></span><i></i><i></i><i></i><b></b></div><div class="table-top"></div><div class="table-legs"></div></div>
+  <div class="gifts" aria-hidden="true"><div class="gift gift-teal"><i></i></div><div class="gift gift-peach"><i></i></div><div class="gift gift-gold"><i></i></div></div>
+  <div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="front-floor" aria-hidden="true"><span class="floor-caption">feito para celebrar juntos</span></div>
+  <div class="paper-grain" aria-hidden="true"></div>
+</div>
+<button class="party-pause" (click)="paused.set(!paused())" [attr.aria-pressed]="paused()" [disabled]="reducedMotion"
+  [attr.aria-label]="reducedMotion ? 'Festa em modo de movimento reduzido' : paused() ? 'Retomar festa' : 'Pausar festa'">
+  <span aria-hidden="true">{{ reducedMotion ? '◇' : paused() ? '▷' : 'Ⅱ' }}</span>
+  {{ reducedMotion ? 'Movimento reduzido' : paused() ? 'Retomar festa' : 'Pausar festa' }}
+</button>

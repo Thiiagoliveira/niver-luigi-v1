@@ -1,0 +1,25 @@
+{
+  "id": "dj",
+  "label": "DJ Toad",
+  "atlas": "assets/party/dj/atlas.png",
+  "frames": 12,
+  "cellWidth": 160,
+  "cellHeight": 210,
+  "duration": 1.6,
+  "source": "https://www.spriters-resource.com/nintendo_switch/papermariotheorigamiking/asset/472785/",
+  "contributor": "Penky",
+  "selected": [
+    "Toad - Sunglasses - Violet/Pera_Albedo.0033.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0034.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0035.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0036.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0037.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0038.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0039.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0040.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0041.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0042.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0043.png",
+    "Toad - Sunglasses - Violet/Pera_Albedo.0044.png"
+  ]
+}

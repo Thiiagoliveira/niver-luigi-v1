@@ -2,11 +2,12 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, NgZone, 
 import { GreenPipeComponent } from './components/green-pipe/green-pipe.component';
 import { LuigiCharacterComponent } from './components/luigi-character/luigi-character.component';
 import { PaperCutSceneComponent } from './components/paper-cut-scene/paper-cut-scene.component';
+import { PartySceneComponent } from './components/party-scene/party-scene.component';
 import { getJourney, sceneMetrics } from './journey';
 
 @Component({
   selector: 'app-birthday-page', standalone: true,
-  imports: [GreenPipeComponent, LuigiCharacterComponent, PaperCutSceneComponent],
+  imports: [GreenPipeComponent, LuigiCharacterComponent, PaperCutSceneComponent, PartySceneComponent],
   templateUrl: './birthday-page.component.html',
   styleUrl: './birthday-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

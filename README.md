@@ -1,6 +1,6 @@
 # A aventura do Luigi
 
-Experiência visual de aniversário em **Angular 19, TypeScript, HTML e SCSS**. Duas fases de papel recortado, empilhadas verticalmente, com uma câmera sticky e movimento controlado pelo scroll. Sem navegação entre páginas, Canvas ou motor de jogos.
+Experiência visual de aniversário em **Angular 19, TypeScript, HTML e SCSS**. Duas fases de papel recortado, empilhadas verticalmente: o mundo das colinas e um salão de festa com palco, mesa de DJ, balões e quatro convidados dançando. A câmera e o Luigi são controlados pelo scroll. Sem navegação entre páginas, Canvas ou motor de jogos.
 
 ## Executar
 
@@ -26,7 +26,10 @@ A versão de produção fica em `dist/luigi/browser/`. Imagens, fontes e sprites
 - `components/luigi-character/`: atlas local, seleção de quadros, direção e recorte progressivo por `clip-path`.
 - `components/green-pipe/`: fundo/abertura atrás do personagem e borda/corpo na frente, com a mesma linha de oclusão do recorte.
 - `components/paper-cut-scene/`: céu, nuvens, montanhas, colinas, terreno e decoração com diferentes intensidades de parallax.
+- `components/party-scene/`: salão próprio em HTML/CSS/SVG, com cortinas, piso de madeira, palco, mesa de papelão com dois toca-discos, caixas, cabos, bolo e decoração. Controla visibilidade e pausa da festa.
+- `components/party-guest/`: renderização reutilizável dos atlas dos convidados, com animação CSS em passos e pequenos balanços.
 - `src/assets/luigi/`: atlas, quadros originais e metadados da seleção.
+- `src/assets/party/`: sprites originais, atlas, seleções de quadros, metadados e créditos do DJ Toad, Blue Toad, Professor Toad e Emcee Shy Guy.
 - `src/assets/scenes/`: textura de papel e favicon. A paisagem é construída localmente em HTML/CSS/SVG.
 - `src/assets/fonts/`: fontes Fraunces e Nunito, acompanhadas de suas licenças OFL.
 
@@ -47,7 +50,13 @@ A versão de produção fica em `dist/luigi/browser/`. Imagens, fontes e sprites
 
 Posições e quadros são funções do progresso, sem acumular movimento por tempo. A rolagem inversa refaz o trajeto. O `requestAnimationFrame` só aplica o estado e restaura a pose de repouso quando o scroll para; nenhum timer avança a aventura. Durante o movimento de câmera, os dois personagens estão integralmente recortados dentro dos canos.
 
-O controle **Parallax ativado / Menos movimento** desativa os deslocamentos decorativos. `prefers-reduced-motion` já inicia nesse modo e remove a rolagem suave dos atalhos. A narrativa continua disponível pelo scroll.
+Os convidados dançam continuamente com o salão visível, mesmo quando o scroll parar. Ao completar a caminhada, Luigi também começa a dançar com as quatro poses sorridentes de mãos baixas de *Paper Mario: Color Splash*, fornecidas pelo The Spriters Resource. Ele alterna passos e o olhar para os dois lados, sem as poses de susto ou salto. A posição dele na fase e a câmera permanecem determinadas pelo scroll. Ao rolar para trás, ele sai da dança e retoma a caminhada.
+
+O botão **Pausar festa / Retomar festa** interrompe ou retoma os quadros de Luigi e dos convidados, balanços, balões e discos. A preferência de pausa é mantida ao sair e voltar ao salão durante a mesma visita.
+
+Um `IntersectionObserver` pausa a festa fora da área visível; `visibilitychange` pausa quando a aba é ocultada. Não há um loop JavaScript adicional atualizando os convidados: a animação roda em CSS.
+
+O controle **Animações ativadas / Menos movimento** desativa o parallax e as danças, mantendo os convidados em poses estáticas. `prefers-reduced-motion` já inicia nesse modo e remove a rolagem suave dos atalhos. A narrativa continua disponível pelo scroll. Não há áudio.
 
 ## Sprites e créditos
 
@@ -69,6 +78,10 @@ python -m pip install pillow
 python scripts/prepare-sprites.py caminho/para/136282.zip
 ```
 
+Para os novos convidados, a seleção e os créditos completos estão em [`src/assets/party/README.md`](src/assets/party/README.md). O script `scripts/prepare-party-sprites.py` reconstrói os quatro atlas a partir dos recursos originais extraídos.
+
+Os PNGs, fontes e a ordem composta da dança de Luigi estão em [`src/assets/luigi/dance/README.md`](src/assets/luigi/dance/README.md). Use `python scripts/prepare-luigi-dance.py` para reconstruir esse atlas. É uma coreografia criada com poses originais, sem redesenhar o personagem.
+
 ## Verificar
 
 ```sh
@@ -84,6 +97,6 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-O teste usa Chromium isolado em 1440 × 900, 390 × 844 e 320 × 568. Verifica sprites/fontes, scroll real com roda do mouse e gesto de toque emulado, repouso ao parar, direção ao voltar, máscaras, posição da câmera, saída, atalhos, largura da página e redução de movimento. Capturas das etapas ficam em `test-results/`.
+O teste usa Chromium isolado em 1440 × 900, 390 × 844 e 320 × 568. Verifica sprites/fontes, scroll real com roda do mouse e gesto de toque emulado, repouso ao parar, direção ao voltar, máscaras, posição da câmera, saída, atalhos e largura da página. Também verifica os quatro convidados e Luigi mudando de quadro sem avançar a posição dele, pausa/retomada compartilhada, retorno da dança à caminhada, suspensão fora da cena e redução de movimento. Capturas das etapas ficam em `test-results/`.
 
 O teste móvel cobre dimensões responsivas; a interação por toque deve ser conferida também no dispositivo desejado. Não há informações definitivas da festa, RSVP ou backend nesta etapa.

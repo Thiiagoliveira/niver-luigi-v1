@@ -1,0 +1,23 @@
+{
+  "id": "professor",
+  "label": "Professor Toad",
+  "atlas": "assets/party/professor/atlas.png",
+  "frames": 10,
+  "cellWidth": 200,
+  "cellHeight": 216,
+  "duration": 1.7,
+  "source": "https://www.spriters-resource.com/nintendo_switch/papermariotheorigamiking/asset/136446/",
+  "contributor": "Tanoo",
+  "selected": [
+    "Dance/Pera_Albedo.0026.png",
+    "Dance/Pera_Albedo.0028.png",
+    "Dance/Pera_Albedo.0030.png",
+    "Dance/Pera_Albedo.0029.png",
+    "Dance/Pera_Albedo.0031.png",
+    "Dance/Pera_Albedo.0027.png",
+    "Dance/Pera_Albedo.0031.png",
+    "Dance/Pera_Albedo.0029.png",
+    "Dance/Pera_Albedo.0030.png",
+    "Dance/Pera_Albedo.0028.png"
+  ]
+}

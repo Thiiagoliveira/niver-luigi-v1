@@ -16,6 +16,12 @@ async function scrollTo(page: Page, progress: number): Promise<void> {
   await page.waitForFunction(p => Math.abs(Number(document.querySelector('.stage')?.getAttribute('data-progress')) - p) < 0.002, progress);
 }
 
+async function waitForGuestPause(page: Page): Promise<void> {
+  // CSS pause requests settle on the next rendering frame, not in the click handler.
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('.world-two .film')).every(film =>
+    film.getAnimations().every(animation => animation.playState === 'paused' && !animation.pending)));
+}
+
 try {
   for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844], ['small-mobile', 320, 568]] as const) {
     const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600 });
@@ -24,6 +30,7 @@ try {
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForSelector('.actor');
+    await page.waitForFunction(() => document.querySelector('app-party-scene')?.getAttribute('data-dancing') === 'false');
     assert.equal(await page.locator('.stage').getAttribute('data-phase'), 'intro');
     assert.equal(await page.locator('.world-one .actor').getAttribute('data-frame'), '0');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -70,20 +77,60 @@ try {
     await page.screenshot({ path: `test-results/${name}-03-transition.png` });
 
     await scrollTo(page, 0.7075);
+    assert.equal(await page.locator('.world-two [data-guest="luigi"]').count(), 0, 'Luigi must not dance inside the pipe');
     const exitClip = Number(await page.locator('.world-two .actor').getAttribute('data-clip'));
     assert.ok(exitClip > 0 && exitClip < clip.height);
     await page.screenshot({ path: `test-results/${name}-04-emerging.png` });
     await scrollTo(page, 1);
     assert.equal(await page.locator('.stage').getAttribute('data-phase'), 'party');
-    assert.equal(await page.locator('.world-two .actor').getAttribute('data-frame'), '8');
+    assert.equal(await page.locator('.world-two .actor').getAttribute('data-mode'), 'dancing');
+    assert.equal(await page.locator('.world-two .mountains, .world-two .hills, .world-two .paper-tree').count(), 0);
+    assert.equal(await page.locator('app-party-scene [data-guest]').count(), 4);
+    assert.equal(await page.locator('.world-two [data-guest="luigi"]').count(), 1);
+    await page.waitForFunction(() => document.querySelector('app-party-scene')?.getAttribute('data-dancing') === 'true');
+    const sample = () => page.locator('.world-two').evaluate(el => ({
+      luigi: getComputedStyle(el.querySelector('.actor')!).transform,
+      guests: Array.from(el.querySelectorAll('.film')).map(film => getComputedStyle(film).transform),
+    }));
+    const beforeDance = await sample();
+    await page.waitForTimeout(380);
+    const afterDance = await sample();
+    assert.equal(beforeDance.luigi, afterDance.luigi, 'Dance must keep Luigi at the arrival position');
+    assert.equal(afterDance.guests.length, 5);
+    assert.ok(afterDance.guests.every((transform, index) => transform !== beforeDance.guests[index]), 'All four guests and Luigi must change original sprite frames while scroll is idle');
+    const pause = page.getByRole('button', { name: 'Pausar festa', exact: true });
+    await pause.click();
+    await page.waitForFunction(() => document.querySelector('app-party-scene')?.getAttribute('data-dancing') === 'false');
+    await waitForGuestPause(page);
+    const frozen = await sample();
+    await page.waitForTimeout(380);
+    assert.deepEqual((await sample()).guests, frozen.guests, 'Pause must freeze every guest and Luigi');
+    await page.getByRole('button', { name: 'Retomar festa', exact: true }).click();
+    await page.waitForTimeout(380);
+    assert.ok((await sample()).guests.some((transform, index) => transform !== frozen.guests[index]));
+    await page.getByRole('button', { name: 'Reduzir animações e parallax', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('app-party-scene')?.getAttribute('data-dancing') === 'false');
+    assert.equal(await page.locator('app-party-scene').getAttribute('data-dancing'), 'false');
+    assert.equal(await page.getByRole('button', { name: 'Festa em modo de movimento reduzido' }).isDisabled(), true);
+    assert.ok((await sample()).guests.every(transform => transform === 'none'));
+    await page.getByRole('button', { name: 'Reduzir animações e parallax', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('app-party-scene')?.getAttribute('data-dancing') === 'true');
+    assert.equal(await page.locator('app-party-scene').getAttribute('data-dancing'), 'true');
     await page.screenshot({ path: `test-results/${name}-05-party.png` });
 
     await scrollTo(page, 0.88);
     assert.equal(await page.locator('.world-two .actor').getAttribute('data-direction'), '-1');
+    assert.equal(await page.locator('.world-two .actor').getAttribute('data-mode'), 'journey');
+    assert.equal(await page.locator('.world-two [data-guest="luigi"]').count(), 0, 'Reverse scroll must leave dance and restore walking');
     await scrollTo(page, 0.4325);
     assert.equal(Number(await page.locator('.world-one .actor').getAttribute('data-clip')), clip.clip);
     await scrollTo(page, 0);
     assert.equal(await page.locator('.stage').getAttribute('data-camera'), '0');
+    await page.waitForFunction(() => document.querySelector('app-party-scene')?.getAttribute('data-dancing') === 'false');
+    await waitForGuestPause(page);
+    const outside = await sample();
+    await page.waitForTimeout(230);
+    assert.deepEqual((await sample()).guests, outside.guests, 'Offscreen guests must remain paused');
 
     // Chapter shortcuts use the same scroll choreography.
     await page.getByRole('button', { name: /^(02 )?A festa$/ }).click();
@@ -91,7 +138,7 @@ try {
     await page.getByRole('button', { name: 'Voltar ao início da aventura', exact: true }).click();
     await page.waitForFunction(() => Number(document.querySelector('.stage')?.getAttribute('data-progress')) < 0.001);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    console.log(`PASS ${name}: assets, walking, idle, occlusion, camera, emergence, reversal and chapter controls`);
+    console.log(`PASS ${name}: journey, Luigi arrival dance, five independent sprite cycles, pause/resume, reduced motion, reverse walking and controls`);
     await page.close();
   }
 
@@ -102,6 +149,9 @@ try {
   assert.equal(await reduced.locator('.world-one .mountains').evaluate(el => getComputedStyle(el).transform), 'matrix(1, 0, 0, 1, 0, 0)');
   await scrollTo(reduced, 1);
   assert.equal(await reduced.locator('.stage').getAttribute('data-phase'), 'party');
+  assert.equal(await reduced.locator('app-party-scene').getAttribute('data-dancing'), 'false');
+  assert.equal(await reduced.getByRole('button', { name: 'Festa em modo de movimento reduzido' }).isDisabled(), true);
+  assert.ok(await reduced.locator('.film').evaluateAll(films => films.every(film => getComputedStyle(film).animationName === 'none')));
   console.log('PASS reduced motion: parallax disabled and complete adventure remains available');
   assert.deepEqual(failures, [], 'No JavaScript or asset loading errors');
 } finally {

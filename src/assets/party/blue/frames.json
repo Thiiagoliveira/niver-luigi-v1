@@ -1,0 +1,25 @@
+{
+  "id": "blue",
+  "label": "Blue Toad",
+  "atlas": "assets/party/blue/atlas.png",
+  "frames": 12,
+  "cellWidth": 160,
+  "cellHeight": 209,
+  "duration": 1.4,
+  "source": "https://www.spriters-resource.com/nintendo_switch/papermariotheorigamiking/asset/472789/",
+  "contributor": "Penky",
+  "selected": [
+    "Toad - Sunglasses - Blue/Pera_Albedo.0045.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0046.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0047.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0048.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0049.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0050.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0051.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0052.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0053.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0054.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0055.png",
+    "Toad - Sunglasses - Blue/Pera_Albedo.0056.png"
+  ]
+}

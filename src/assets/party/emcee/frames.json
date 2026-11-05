@@ -1,0 +1,49 @@
+{
+  "id": "emcee",
+  "label": "Emcee Shy Guy",
+  "atlas": "assets/party/emcee/atlas.png",
+  "frames": 6,
+  "cellWidth": 163,
+  "cellHeight": 177,
+  "duration": 1.8,
+  "source": "https://www.spriters-resource.com/nintendo_switch/papermariotheorigamiking/asset/166682/",
+  "contributor": "DogToon64",
+  "selected": [
+    [
+      1968,
+      6,
+      2115,
+      160
+    ],
+    [
+      318,
+      179,
+      462,
+      333
+    ],
+    [
+      783,
+      181,
+      930,
+      344
+    ],
+    [
+      943,
+      179,
+      1090,
+      344
+    ],
+    [
+      318,
+      179,
+      462,
+      333
+    ],
+    [
+      9,
+      181,
+      149,
+      334
+    ]
+  ]
+}
