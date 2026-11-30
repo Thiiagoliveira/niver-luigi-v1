@@ -40,11 +40,11 @@ A versão de produção fica em `dist/luigi/browser/`. Imagens, fontes e sprites
 | 0–3,5% | Luigi parado no lado esquerdo |
 | 3,5–30% | Caminhada até o cano |
 | 30–36,5% | Salto para alinhar os pés à abertura |
-| 36,5–39,5% | Pequena pausa sobre a abertura |
-| 39,5–47% | Descida vertical, encoberta gradualmente pelo cano |
+| 36,5–39,5% | Pequena pausa sobre a abertura, com pose lateral fixa |
+| 39,5–47% | Descida vertical na mesma pose, encoberta gradualmente pelo cano |
 | 49–65% | Câmera desce uma altura de tela, revelando a fase de baixo |
 | 67–74,5% | Luigi sobe de dentro do cano da festa |
-| 76–81,5% | Salto de saída até o chão |
+| 76–81,5% | Salto da borda até o chão, com a pose de pulo durante todo o arco |
 | 81,5–98% | Caminhada para a direita |
 | 98–100% | Luigi chega à festa e permanece parado dando joinha |
 
@@ -64,9 +64,10 @@ Sprites originais de Luigi de *Paper Mario: The Origami King*, da Nintendo, forn
 
 O pacote foi examinado por uma folha de contato dos quadros individuais. Não foi presumida uma animação pronta: foram selecionadas as poses de `Individual frames/1/R/`:
 
-- `0027`: repouso;
+- `0027`: repouso lateral, também usado ao descer para dentro e emergir dos canos;
 - `0030` a `0035`: seis poses para o ciclo de caminhada;
-- `0121`: pose frontal para os canos;
+- `0051`: pulo ao subir no primeiro cano e saltar do segundo até o chão, inclusive no percurso inverso;
+- `0121`: pose frontal preservada no atlas, sem uso na coreografia;
 - `0225`: pose frontal de joinha na chegada, estática e sem espelhamento.
 
 Os PNGs originais são preservados em `src/assets/luigi/originals/`. O atlas remove somente margens transparentes e alinha os pés em células de 160 × 272 px, sem redesenhar ou redimensionar a arte. Os quadros dessa pasta olham para a esquerda; a direção para a direita usa espelhamento horizontal no CSS. `frames.json` registra os arquivos e índices.
@@ -80,7 +81,7 @@ python scripts/prepare-sprites.py caminho/para/136282.zip
 
 Para os novos convidados, a seleção e os créditos completos estão em [`src/assets/party/README.md`](src/assets/party/README.md). O script `scripts/prepare-party-sprites.py` reconstrói os quatro atlas a partir dos recursos originais extraídos.
 
-O joinha usa o quadro original `Pera_Albedo.0225.png`, incluído no mesmo atlas da caminhada (`luigi-journey-atlas.png`). Não há uma animação de dança de Luigi no estado final da página.
+O joinha usa o quadro original `Pera_Albedo.0225.png`, incluído no mesmo atlas da caminhada e do pulo (`luigi-journey-jump-atlas.png`). Não há uma animação de dança de Luigi no estado final da página.
 
 ## Verificar
 

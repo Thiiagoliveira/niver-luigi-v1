@@ -72,7 +72,8 @@ export function getJourney(progress: number, m: SceneMetrics): JourneyState {
   const first: ActorState = {
     x: firstX, feet: firstFeet,
     clip: p >= s.onPipe ? Math.max(0, firstFeet - rim) : 0,
-    frame: firstWalking ? frameAt(firstX - start) : p >= s.sink ? 7 : 0,
+    // Hold the side-facing idle pose on the rim and throughout the pipe descent.
+    frame: firstWalking ? frameAt(firstX - start) : p > s.approach && p < s.onPipe ? 9 : 0,
     walking: firstWalking,
   };
 
@@ -87,7 +88,8 @@ export function getJourney(progress: number, m: SceneMetrics): JourneyState {
   const second: ActorState = {
     x: secondX, feet: secondFeet,
     clip: p <= s.leave ? Math.max(0, secondFeet - rim) : 0,
-    frame: secondWalking ? frameAt(secondX - landing) : p >= s.finish ? 8 : p < s.emerged ? 7 : 0,
+    // Emerge in the side-facing idle pose, then use the jump artwork for the entire leap.
+    frame: secondWalking ? frameAt(secondX - landing) : p > s.leave && p < s.landed ? 9 : p >= s.finish ? 8 : 0,
     walking: secondWalking,
   };
 

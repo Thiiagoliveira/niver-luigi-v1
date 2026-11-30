@@ -5,7 +5,7 @@
     "width": 160,
     "height": 272
   },
-  "atlas": "assets/luigi/luigi-journey-atlas.png",
+  "atlas": "assets/luigi/luigi-journey-jump-atlas.png",
   "frames": [
     27,
     30,
@@ -15,7 +15,8 @@
     34,
     35,
     121,
-    225
+    225,
+    51
   ],
   "idle": 0,
   "walk": [
@@ -26,7 +27,8 @@
     5,
     6
   ],
-  "pipe": 7,
+  "pipe": 0,
   "thumbsUp": 8,
+  "jump": 9,
   "note": "R artwork faces screen-left. Mirrored horizontally in CSS for screen-right. Alpha bounds centered at a shared feet baseline, without rescaling or repainting."
 }
