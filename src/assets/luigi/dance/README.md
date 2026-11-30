@@ -1,5 +1,7 @@
 # Dança descontraída do Luigi
 
+**Recurso anterior, sem uso na página atual.** A chegada agora utiliza o joinha estático `Pera_Albedo.0225.png` do atlas `../luigi-journey-atlas.png`. Estes arquivos permanecem apenas como referência da versão anterior.
+
 Ciclo composto com as quatro poses sorridentes e de mãos baixas de Luigi em **Paper Mario: Color Splash**, da **Nintendo**, indicadas pelo usuário. A sequência alterna pequenos passos e o olhar para os dois lados, sem as poses de susto, mãos próximas ao rosto ou salto da versão anterior.
 
 - Fonte: https://www.spriters-resource.com/wii_u/papermariocolorsplash/asset/84039/

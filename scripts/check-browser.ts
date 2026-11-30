@@ -56,7 +56,7 @@ try {
     await page.waitForTimeout(45);
     const walkingFrame = Number(await page.locator('.world-one .actor').getAttribute('data-frame'));
     assert.ok(walkingFrame >= 1 && walkingFrame <= 6);
-    await page.waitForTimeout(200);
+    await page.waitForFunction(() => document.querySelector('.world-one .actor')?.getAttribute('data-frame') === '0', undefined, { timeout: 2000 });
     assert.equal(await page.locator('.world-one .actor').getAttribute('data-frame'), '0');
 
     await scrollTo(page, 0.4325);
@@ -83,28 +83,34 @@ try {
     await page.screenshot({ path: `test-results/${name}-04-emerging.png` });
     await scrollTo(page, 1);
     assert.equal(await page.locator('.stage').getAttribute('data-phase'), 'party');
-    assert.equal(await page.locator('.world-two .actor').getAttribute('data-mode'), 'dancing');
+    assert.equal(await page.locator('.world-two .actor').getAttribute('data-mode'), 'thumbs-up');
+    assert.equal(await page.locator('.world-two .actor').getAttribute('data-frame'), '8');
+    assert.equal(await page.getByRole('img', { name: 'Luigi dando joinha', exact: true }).count(), 1);
     assert.equal(await page.locator('.world-two .mountains, .world-two .hills, .world-two .paper-tree').count(), 0);
     assert.equal(await page.locator('app-party-scene [data-guest]').count(), 4);
-    assert.equal(await page.locator('.world-two [data-guest="luigi"]').count(), 1);
+    assert.equal(await page.locator('.world-two [data-guest="luigi"]').count(), 0);
     await page.waitForFunction(() => document.querySelector('app-party-scene')?.getAttribute('data-dancing') === 'true');
     const sample = () => page.locator('.world-two').evaluate(el => ({
       luigi: getComputedStyle(el.querySelector('.actor')!).transform,
+      luigiPose: getComputedStyle(el.querySelector('.actor .sprite')!).backgroundPosition,
       guests: Array.from(el.querySelectorAll('.film')).map(film => getComputedStyle(film).transform),
     }));
     const beforeDance = await sample();
     await page.waitForTimeout(380);
     const afterDance = await sample();
-    assert.equal(beforeDance.luigi, afterDance.luigi, 'Dance must keep Luigi at the arrival position');
-    assert.equal(afterDance.guests.length, 5);
-    assert.ok(afterDance.guests.every((transform, index) => transform !== beforeDance.guests[index]), 'All four guests and Luigi must change original sprite frames while scroll is idle');
+    assert.equal(beforeDance.luigi, afterDance.luigi, 'Luigi must remain at the arrival position');
+    assert.equal(beforeDance.luigiPose, afterDance.luigiPose, 'Thumbs-up must remain a still pose');
+    assert.equal(await page.locator('.world-two .actor').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+    assert.equal(afterDance.guests.length, 4);
+    assert.ok(afterDance.guests.every((transform, index) => transform !== beforeDance.guests[index]), 'All four guests must continue dancing beside the still Luigi');
     const pause = page.getByRole('button', { name: 'Pausar festa', exact: true });
     await pause.click();
     await page.waitForFunction(() => document.querySelector('app-party-scene')?.getAttribute('data-dancing') === 'false');
     await waitForGuestPause(page);
     const frozen = await sample();
     await page.waitForTimeout(380);
-    assert.deepEqual((await sample()).guests, frozen.guests, 'Pause must freeze every guest and Luigi');
+    assert.deepEqual((await sample()).guests, frozen.guests, 'Pause must freeze every guest');
+    assert.equal((await sample()).luigiPose, beforeDance.luigiPose);
     await page.getByRole('button', { name: 'Retomar festa', exact: true }).click();
     await page.waitForTimeout(380);
     assert.ok((await sample()).guests.some((transform, index) => transform !== frozen.guests[index]));
@@ -121,7 +127,8 @@ try {
     await scrollTo(page, 0.88);
     assert.equal(await page.locator('.world-two .actor').getAttribute('data-direction'), '-1');
     assert.equal(await page.locator('.world-two .actor').getAttribute('data-mode'), 'journey');
-    assert.equal(await page.locator('.world-two [data-guest="luigi"]').count(), 0, 'Reverse scroll must leave dance and restore walking');
+    assert.equal(await page.locator('.world-two [data-guest="luigi"]').count(), 0);
+    assert.equal(await page.locator('.world-two .actor').getAttribute('aria-label'), 'Luigi', 'Reverse scroll must leave the thumbs-up pose and restore walking');
     await scrollTo(page, 0.4325);
     assert.equal(Number(await page.locator('.world-one .actor').getAttribute('data-clip')), clip.clip);
     await scrollTo(page, 0);
@@ -138,7 +145,7 @@ try {
     await page.getByRole('button', { name: 'Voltar ao início da aventura', exact: true }).click();
     await page.waitForFunction(() => Number(document.querySelector('.stage')?.getAttribute('data-progress')) < 0.001);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    console.log(`PASS ${name}: journey, Luigi arrival dance, five independent sprite cycles, pause/resume, reduced motion, reverse walking and controls`);
+    console.log(`PASS ${name}: full journey, static Luigi thumbs-up, four dancing guests, pause/resume, reduced motion and reverse walking`);
     await page.close();
   }
 
@@ -149,6 +156,7 @@ try {
   assert.equal(await reduced.locator('.world-one .mountains').evaluate(el => getComputedStyle(el).transform), 'matrix(1, 0, 0, 1, 0, 0)');
   await scrollTo(reduced, 1);
   assert.equal(await reduced.locator('.stage').getAttribute('data-phase'), 'party');
+  assert.equal(await reduced.locator('.world-two .actor').getAttribute('data-mode'), 'thumbs-up');
   assert.equal(await reduced.locator('app-party-scene').getAttribute('data-dancing'), 'false');
   assert.equal(await reduced.getByRole('button', { name: 'Festa em modo de movimento reduzido' }).isDisabled(), true);
   assert.ok(await reduced.locator('.film').evaluateAll(films => films.every(film => getComputedStyle(film).animationName === 'none')));

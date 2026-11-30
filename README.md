@@ -46,13 +46,13 @@ A versão de produção fica em `dist/luigi/browser/`. Imagens, fontes e sprites
 | 67–74,5% | Luigi sobe de dentro do cano da festa |
 | 76–81,5% | Salto de saída até o chão |
 | 81,5–98% | Caminhada para a direita |
-| 98–100% | Chegada à festa |
+| 98–100% | Luigi chega à festa e permanece parado dando joinha |
 
 Posições e quadros são funções do progresso, sem acumular movimento por tempo. A rolagem inversa refaz o trajeto. O `requestAnimationFrame` só aplica o estado e restaura a pose de repouso quando o scroll para; nenhum timer avança a aventura. Durante o movimento de câmera, os dois personagens estão integralmente recortados dentro dos canos.
 
-Os convidados dançam continuamente com o salão visível, mesmo quando o scroll parar. Ao completar a caminhada, Luigi também começa a dançar com as quatro poses sorridentes de mãos baixas de *Paper Mario: Color Splash*, fornecidas pelo The Spriters Resource. Ele alterna passos e o olhar para os dois lados, sem as poses de susto ou salto. A posição dele na fase e a câmera permanecem determinadas pelo scroll. Ao rolar para trás, ele sai da dança e retoma a caminhada.
+Os convidados dançam continuamente com o salão visível, mesmo quando o scroll parar. Ao completar a caminhada, Luigi permanece parado com a pose frontal de joinha de *Paper Mario: The Origami King*. A posição dele na fase e a câmera permanecem determinadas pelo scroll. Ao rolar para trás, ele sai da pose de chegada e retoma a caminhada.
 
-O botão **Pausar festa / Retomar festa** interrompe ou retoma os quadros de Luigi e dos convidados, balanços, balões e discos. A preferência de pausa é mantida ao sair e voltar ao salão durante a mesma visita.
+O botão **Pausar festa / Retomar festa** interrompe ou retoma os quadros dos convidados, balanços, balões e discos. Luigi mantém seu joinha estático. A preferência de pausa é mantida ao sair e voltar ao salão durante a mesma visita.
 
 Um `IntersectionObserver` pausa a festa fora da área visível; `visibilitychange` pausa quando a aba é ocultada. Não há um loop JavaScript adicional atualizando os convidados: a animação roda em CSS.
 
@@ -67,7 +67,7 @@ O pacote foi examinado por uma folha de contato dos quadros individuais. Não fo
 - `0027`: repouso;
 - `0030` a `0035`: seis poses para o ciclo de caminhada;
 - `0121`: pose frontal para os canos;
-- `0115`: chegada/comemoração.
+- `0225`: pose frontal de joinha na chegada, estática e sem espelhamento.
 
 Os PNGs originais são preservados em `src/assets/luigi/originals/`. O atlas remove somente margens transparentes e alinha os pés em células de 160 × 272 px, sem redesenhar ou redimensionar a arte. Os quadros dessa pasta olham para a esquerda; a direção para a direita usa espelhamento horizontal no CSS. `frames.json` registra os arquivos e índices.
 
@@ -80,7 +80,7 @@ python scripts/prepare-sprites.py caminho/para/136282.zip
 
 Para os novos convidados, a seleção e os créditos completos estão em [`src/assets/party/README.md`](src/assets/party/README.md). O script `scripts/prepare-party-sprites.py` reconstrói os quatro atlas a partir dos recursos originais extraídos.
 
-Os PNGs, fontes e a ordem composta da dança de Luigi estão em [`src/assets/luigi/dance/README.md`](src/assets/luigi/dance/README.md). Use `python scripts/prepare-luigi-dance.py` para reconstruir esse atlas. É uma coreografia criada com poses originais, sem redesenhar o personagem.
+O joinha usa o quadro original `Pera_Albedo.0225.png`, incluído no mesmo atlas da caminhada (`luigi-journey-atlas.png`). Não há uma animação de dança de Luigi no estado final da página.
 
 ## Verificar
 
@@ -97,6 +97,6 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-O teste usa Chromium isolado em 1440 × 900, 390 × 844 e 320 × 568. Verifica sprites/fontes, scroll real com roda do mouse e gesto de toque emulado, repouso ao parar, direção ao voltar, máscaras, posição da câmera, saída, atalhos e largura da página. Também verifica os quatro convidados e Luigi mudando de quadro sem avançar a posição dele, pausa/retomada compartilhada, retorno da dança à caminhada, suspensão fora da cena e redução de movimento. Capturas das etapas ficam em `test-results/`.
+O teste usa Chromium isolado em 1440 × 900, 390 × 844 e 320 × 568. Verifica sprites/fontes, scroll real com roda do mouse e gesto de toque emulado, repouso ao parar, direção ao voltar, máscaras, posição da câmera, saída, atalhos e largura da página. Também verifica o joinha estático de Luigi ao lado dos quatro convidados dançando, pausa/retomada, retorno do joinha à caminhada, suspensão fora da cena e redução de movimento. Capturas das etapas ficam em `test-results/`.
 
 O teste móvel cobre dimensões responsivas; a interação por toque deve ser conferida também no dispositivo desejado. Não há informações definitivas da festa, RSVP ou backend nesta etapa.
