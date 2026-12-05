@@ -17,7 +17,7 @@ Abra http://localhost:4200. Role com mouse, touchpad, toque ou teclado. Os contr
 npm run build
 ```
 
-A versão de produção fica em `dist/luigi/browser/`. Imagens, fontes e sprites são locais; a experiência não busca recursos externos durante o uso.
+A versão de produção fica em `dist/luigi/browser/`. Imagens, fontes e sprites são locais. A confirmação de presença envia as respostas ao Supabase.
 
 ## Organização
 
@@ -49,6 +49,8 @@ A versão de produção fica em `dist/luigi/browser/`. Imagens, fontes e sprites
 | 98–100% | Luigi chega à festa e permanece parado dando joinha |
 
 Posições e quadros são funções do progresso, sem acumular movimento por tempo. A rolagem inversa refaz o trajeto. O `requestAnimationFrame` só aplica o estado e restaura a pose de repouso quando o scroll para; nenhum timer avança a aventura. Durante o movimento de câmera, os dois personagens estão integralmente recortados dentro dos canos.
+
+No celular (até 600 px), as duas caminhadas precisam de 60% menos rolagem, para o Luigi chegar mais rápido ao primeiro cano e à festa. Somente esses dois trechos são comprimidos: os saltos, a entrada e a saída dos canos e a descida da câmera mantêm seu espaço de rolagem. O percurso total ocupa cerca de 694 alturas de tela; o mínimo para telas baixas também é ajustado na mesma proporção. A coreografia, as posições dos personagens e os atalhos continuam iguais. Uma suavização curta acompanha a posição real do scroll e sua inércia nativa, em ambos os sentidos, sem interceptar o toque. Ela é desativada em modo de movimento reduzido. Os controles têm áreas de toque de pelo menos 44 px de altura e o rodapé respeita a área segura inferior do aparelho.
 
 Os convidados dançam continuamente com o salão visível, mesmo quando o scroll parar. Ao completar a caminhada, Luigi permanece parado com a pose frontal de joinha de *Paper Mario: The Origami King*. A posição dele na fase e a câmera permanecem determinadas pelo scroll. Ao rolar para trás, ele sai da pose de chegada e retoma a caminhada.
 
@@ -89,7 +91,7 @@ O joinha usa o quadro original `Pera_Albedo.0225.png`, incluído no mesmo atlas 
 npm test
 ```
 
-13 testes verificam continuidade em todas as fronteiras de etapa, oclusão parcial e completa, ausência do personagem durante a câmera, reversibilidade e limites de scroll em quatro dimensões de tela.
+22 testes verificam a coreografia, a redução das caminhadas no celular, as regras de confirmação de presença e a busca por convidados no painel.
 
 Para o teste de integração, mantenha `npm start` em outro terminal:
 
@@ -100,4 +102,42 @@ npm run test:browser
 
 O teste usa Chromium isolado em 1440 × 900, 390 × 844 e 320 × 568. Verifica sprites/fontes, scroll real com roda do mouse e gesto de toque emulado, repouso ao parar, direção ao voltar, máscaras, posição da câmera, saída, atalhos e largura da página. Também verifica o joinha estático de Luigi ao lado dos quatro convidados dançando, pausa/retomada, retorno do joinha à caminhada, suspensão fora da cena e redução de movimento. Capturas das etapas ficam em `test-results/`.
 
-O teste móvel cobre dimensões responsivas; a interação por toque deve ser conferida também no dispositivo desejado. Não há informações definitivas da festa, RSVP ou backend nesta etapa.
+O teste móvel cobre dimensões responsivas; a interação por toque deve ser conferida também no dispositivo desejado. As informações definitivas de data e local da festa ainda precisam ser preenchidas.
+
+## Confirmação de presença
+
+O botão **Confirmar presença**, no cenário da festa, abre um formulário em diálogo. Ao escolher **Sim**, o visitante precisa informar nome e sobrenome. Ele pode adicionar até 20 acompanhantes, cada um com nome, sobrenome e classificação **Adulto** ou **Criança**. Os acompanhantes podem ser removidos antes do envio. Ao escolher **Não**, o nome é opcional e os acompanhantes são removidos.
+
+O projeto Supabase `niver-luigi` é configurado em `src/assets/config/supabase.json`, com a URL e a chave **pública** do projeto. Esse arquivo é entregue ao navegador; nunca coloque senha do banco, chave secret ou service role nele. Não é necessário instalar o SDK: o serviço usa a API REST do Supabase.
+
+Ao escolher **Não vou conseguir**, aparece diretamente **Deixe uma mensagem para o Luigi**: um campo opcional de até 2.000 caracteres, com quebras de linha e contador. Nome e sobrenome continuam opcionais. Ao mudar para **Sim**, o campo é escondido e o texto é limpo. Uma falha de conexão mantém o texto para uma nova tentativa. A mensagem é privada e fica na coluna `mensagem` da tabela `confirmacoes`; textos vazios são salvos como `null`.
+
+A migration `20261205021010_mensagem_recusa_convite.sql` adiciona a coluna e substitui a função de envio com o parâmetro opcional `p_mensagem`. Ela deve ser aplicada antes de usar a versão do formulário com mensagens. Os envios antigos continuam funcionando sem esse parâmetro. A API e a tabela validam o limite de texto e só aceitam mensagem para respostas de quem não vai participar. Os testes de banco em `supabase/tests/rsvp.sql` usam rollback e cobrem compatibilidade, permissões, mensagens, limite e novas tentativas.
+
+A migration `20261205021620_mensagem_2000_caracteres.sql` amplia o limite da API e da tabela para 2.000 caracteres e já foi aplicada ao projeto `niver-luigi`. Em um novo projeto, aplique todas as migrations em ordem.
+
+A migration `supabase/migrations/202612040001_rsvp.sql` cria a tabela `confirmacoes` e a função `confirmar_presenca`. Cada resposta guarda o nome do visitante, a lista de acompanhantes, a resposta, a data e o total de pessoas. Os dados podem ser consultados no **Table Editor → confirmacoes** do Supabase. A migration já foi aplicada ao projeto `niver-luigi`; em um novo projeto, aplique-a antes de usar o formulário.
+
+A tabela tem RLS habilitada e não concede leitura ou escrita direta aos visitantes. A função pública de envio valida todos os dados e grava a resposta inteira em uma transação. A função de consulta do painel retorna somente os dados descritos na seção de organização abaixo. O identificador da resposta evita duplicação ao tentar novamente o mesmo envio após uma falha de conexão, durante a mesma visita. Um novo acesso ou navegador pode enviar outra resposta; não há deduplicação por nome. A tela de sucesso só aparece depois da resposta positiva do servidor.
+
+O Security Advisor pode indicar RLS sem políticas e função `SECURITY DEFINER` pública: são intencionais nesta arquitetura, pois não há acesso público à tabela e a função de envio usa SQL fixo e `search_path` vazio. Consulte a documentação de [funções de banco](https://supabase.com/docs/guides/database/functions) para essa configuração. O endpoint é público e não exige login de convidados.
+
+Com `npm start` em execução, rode `npm run test:rsvp:browser` para testar o formulário em desktop e dois tamanhos de celular. Esse teste simula a API, sem cadastrar convidados no banco real, e cobre campos obrigatórios, tipo dos acompanhantes, remoção, falha, nova tentativa, recusa, fechamento e reabertura do diálogo. Defina `APP_URL` para usar outro endereço; o padrão deste teste é `http://127.0.0.1:4200`.
+
+## Painel da organização
+
+Abra `/admin/organizacao` para consultar o total de pessoas, adultos, crianças e a lista de confirmados. A lista inclui cada pessoa que confirmou e seus acompanhantes, com busca por nome ou responsável, filtro adulto/criança e atualização manual. A confirmação principal conta como um adulto; os acompanhantes seguem o tipo informado no formulário. Quem recusou não entra na lista ou nas contagens.
+
+**O painel está aberto, sem login, por decisão do responsável pelo projeto.** A função pública `listar_confirmados_organizacao()` expõe somente os dados usados na lista e nas contagens. Ela não libera acesso direto à tabela e não retorna mensagens de recusa. O contrato é `{ resumo: { total, adultos, criancas, confirmacoes }, pessoas: [{ id, nome, sobrenome, tipo, responsavel, principal }] }`. Os totais e a lista são obtidos da mesma consulta, inclusive quando houver mais de mil pessoas.
+
+A migration `20261205021928_painel_organizacao_publico.sql` já foi aplicada ao Supabase. `supabase/tests/organizacao.sql` verifica as contagens, acompanhantes, exclusão de ausentes e privacidade das mensagens usando rollback. Rode `npm run test:admin:browser` com o servidor local em execução para testar desktop e celulares. A especificação de autenticação futura está em [`docs/admin-organizacao-auth.md`](docs/admin-organizacao-auth.md).
+
+Na hospedagem estática, configure fallback de rotas para `index.html`, para que abrir ou recarregar `/admin/organizacao` funcione diretamente.
+
+## Site publicado
+
+Convite: [niver-luigi-aventura.thiagoliveira.chatgpt.site](https://niver-luigi-aventura.thiagoliveira.chatgpt.site).
+
+Painel aberto: [Organização](https://niver-luigi-aventura.thiagoliveira.chatgpt.site/admin/organizacao).
+
+A hospedagem usa Sites, projeto `appgprj_6b1375000cec8191ae4972e26e981a70`. O código publicado foi preparado na cópia isolada `.site-publish/niver-luigi`, ignorada no Git do projeto principal, preservando o remoto GitHub original. Nessa cópia, a saída Angular usa `{ "base": "dist", "browser": "" }`, com o manifesto `.openai/hosting.json` apontando para `dist`. As alterações futuras devem ser sincronizadas nessa cópia e publicadas como uma nova versão do mesmo Site. A versão inicial foi gerada remotamente após uma falha do empacotador local no Windows.

@@ -1,0 +1,86 @@
+<button class="rsvp-trigger" type="button" (click)="open()">
+  {{ saved() ? 'Ver minha resposta' : 'Confirmar presença' }} <span aria-hidden="true">↗</span>
+</button>
+
+<dialog #dialog class="rsvp-dialog" aria-labelledby="rsvp-title" (cancel)="onCancel($event)" (close)="onClosed()">
+  <div class="dialog-header">
+    <span class="eyebrow">A AVENTURA FICA MELHOR COM VOCÊ</span>
+    <button type="button" class="close" aria-label="Fechar confirmação de presença" [disabled]="busy()" (click)="close()">×</button>
+  </div>
+  @if (saved()) {
+    <div class="success" role="status">
+      <span class="success-star" aria-hidden="true">✦</span>
+      <h2 id="rsvp-title">{{ attending === 'sim' ? 'Você faz parte da festa!' : 'Obrigado por avisar!' }}</h2>
+      <p>{{ attending === 'sim' ? 'Sua presença está confirmada. Vamos celebrar com o Luigi!' : 'Sua resposta foi registrada. Você vai fazer falta nessa aventura.' }}</p>
+      @if (attending === 'sim') {
+        <p class="summary">{{ nome }} {{ sobrenome }}@if (companions.length) { e {{ companions.length }} {{ companions.length === 1 ? 'acompanhante' : 'acompanhantes' }}}.</p>
+      }
+      <button class="primary" type="button" (click)="close()">Voltar para a aventura</button>
+    </div>
+  } @else {
+    <h2 id="rsvp-title">Vamos celebrar <em>juntos?</em></h2>
+    <p class="intro">Conte para a gente quem vem para essa aventura.</p>
+    <form #rsvpForm="ngForm" (ngSubmit)="submit(rsvpForm)" novalidate [attr.aria-busy]="busy()">
+      <fieldset [disabled]="busy()">
+        <legend>Você vai participar?</legend>
+        <div class="attendance-options">
+          <label class="choice" [class.selected]="attending === 'sim'"><input type="radio" name="attendance" value="sim" [(ngModel)]="attending" (ngModelChange)="chooseAttendance()" required> Sim, vou participar!</label>
+          <label class="choice" [class.selected]="attending === 'nao'"><input type="radio" name="attendance" value="nao" [(ngModel)]="attending" (ngModelChange)="chooseAttendance()" required> Não vou conseguir</label>
+        </div>
+        @if (attending === 'nao') {
+          <div class="message-field">
+            <label for="rsvp-message">Deixe uma mensagem para o Luigi</label>
+            <textarea id="rsvp-message" name="mensagem" rows="4" [maxlength]="maxMessageLength" [(ngModel)]="mensagem"
+              placeholder="Escreva sua mensagem aqui…" aria-describedby="rsvp-message-hint rsvp-message-count"></textarea>
+            <div class="message-meta">
+              <span id="rsvp-message-hint">Opcional · até {{ maxMessageLength }} caracteres.</span>
+              <span id="rsvp-message-count">{{ mensagem.length }}/{{ maxMessageLength }}</span>
+            </div>
+          </div>
+        }
+        @if (attending) {
+          <div class="guest-details">
+            <h3>{{ attending === 'sim' ? 'Seus dados' : 'Quer deixar seu nome?' }}</h3>
+            @if (attending === 'nao') { <p class="hint">É opcional, mas ajuda a gente a saber quem respondeu.</p> }
+            <div class="name-grid">
+              <label for="rsvp-name">Nome @if (attending === 'sim') {<span aria-hidden="true">*</span>}
+                <input id="rsvp-name" name="nome" autocomplete="given-name" maxlength="80" [(ngModel)]="nome" [required]="attending === 'sim'">
+              </label>
+              <label for="rsvp-surname">Sobrenome @if (attending === 'sim') {<span aria-hidden="true">*</span>}
+                <input id="rsvp-surname" name="sobrenome" autocomplete="family-name" maxlength="80" [(ngModel)]="sobrenome" [required]="attending === 'sim'">
+              </label>
+            </div>
+          </div>
+        }
+        @if (attending === 'sim') {
+          <div class="companions-heading"><h3>Quem vai com você?</h3><span>Opcional</span></div>
+          @for (guest of companions; track guest.id; let index = $index) {
+            <fieldset class="companion">
+              <legend>Acompanhante {{ index + 1 }}</legend>
+              <button class="remove" type="button" [attr.aria-label]="'Remover acompanhante ' + (index + 1)" (click)="removeCompanion(guest.id)">Remover</button>
+              <div class="name-grid">
+                <label [for]="'companion-name-' + guest.id">Nome <span aria-hidden="true">*</span>
+                  <input [id]="'companion-name-' + guest.id" [name]="'guest-name-' + guest.id" autocomplete="off" maxlength="80" [(ngModel)]="guest.nome" required>
+                </label>
+                <label [for]="'companion-surname-' + guest.id">Sobrenome <span aria-hidden="true">*</span>
+                  <input [id]="'companion-surname-' + guest.id" [name]="'guest-surname-' + guest.id" autocomplete="off" maxlength="80" [(ngModel)]="guest.sobrenome" required>
+                </label>
+              </div>
+              <label class="type-label" [for]="'companion-type-' + guest.id">Adulto ou criança? <span aria-hidden="true">*</span>
+                <select [id]="'companion-type-' + guest.id" [name]="'guest-type-' + guest.id" [(ngModel)]="guest.tipo" required>
+                  <option value="" disabled>Selecione</option><option value="adulto">Adulto</option><option value="crianca">Criança</option>
+                </select>
+              </label>
+            </fieldset>
+          }
+          <button type="button" class="add-companion" [disabled]="companions.length >= maxCompanions" (click)="addCompanion()">+ Adicionar acompanhante</button>
+          @if (companions.length >= maxCompanions) { <p class="hint">Limite de {{ maxCompanions }} acompanhantes por resposta.</p> }
+          <p class="guest-count">Você@if (companions.length) { + {{ companions.length }} {{ companions.length === 1 ? 'acompanhante' : 'acompanhantes' }}}. Vai ser especial ter vocês por perto!</p>
+        }
+      </fieldset>
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      <button class="primary submit" type="submit" [disabled]="busy() || !attending">{{ busy() ? 'Enviando resposta…' : attending === 'nao' ? 'Enviar resposta' : 'Confirmar minha presença' }}</button>
+      <p class="privacy">Sua resposta ajuda a organizar a festa. As mensagens para o Luigi ficam privadas.</p>
+    </form>
+  }
+</dialog>

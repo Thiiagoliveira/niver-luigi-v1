@@ -1,6 +1,7 @@
 import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import { journeyProgressForScroll, MOBILE_JOURNEY_SCROLL_SCALE, scrollProgressForJourney, STAGES } from '../src/app/birthday/journey';
 
 const url = process.env['APP_URL'] ?? 'http://localhost:4200';
 const browser = await chromium.launch({ headless: true });
@@ -8,12 +9,16 @@ await mkdir('test-results', { recursive: true });
 const failures: string[] = [];
 
 async function scrollTo(page: Page, progress: number): Promise<void> {
-  await page.evaluate(p => {
+  const width = await page.locator('.stage').evaluate(el => el.clientWidth);
+  const scrollProgress = scrollProgressForJourney(progress, width);
+  const target = await page.evaluate(p => {
     const main = document.querySelector<HTMLElement>('.journey')!;
     const stage = document.querySelector<HTMLElement>('.stage')!;
     window.scrollTo({ top: p * (main.offsetHeight - stage.clientHeight), behavior: 'instant' });
-  }, progress);
-  await page.waitForFunction(p => Math.abs(Number(document.querySelector('.stage')?.getAttribute('data-progress')) - p) < 0.002, progress);
+    return window.scrollY / (main.offsetHeight - stage.clientHeight);
+  }, scrollProgress);
+  // Wait for touch easing to settle at the browser's rounded scroll position.
+  await page.waitForFunction(p => Math.abs(Number(document.querySelector('.stage')?.getAttribute('data-progress')) - p) < 0.0000001, journeyProgressForScroll(target, width));
 }
 
 async function waitForGuestPause(page: Page): Promise<void> {
@@ -34,6 +39,17 @@ try {
     assert.equal(await page.locator('.stage').getAttribute('data-phase'), 'intro');
     assert.equal(await page.locator('.world-one .actor').getAttribute('data-frame'), '0');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    if (width <= 600) {
+      const distance = await page.locator('.journey').evaluate(el => el.clientHeight - innerHeight);
+      const oldDistance = Math.max(8 * height, 4800 - height);
+      assert.ok(Math.abs(distance - oldDistance * MOBILE_JOURNEY_SCROLL_SCALE) < 1, 'Phone scroll distance must shrink only by the shortened walking phases');
+      await scrollTo(page, STAGES.walk);
+      const start = await page.evaluate(() => scrollY);
+      await scrollTo(page, STAGES.approach);
+      const end = await page.evaluate(() => scrollY);
+      assert.ok(Math.abs((end - start) / ((STAGES.approach - STAGES.walk) * oldDistance) - 0.4) < 0.003, 'Walking to the first pipe must need 60% less scrolling');
+      await scrollTo(page, 0);
+    }
     await page.screenshot({ path: `test-results/${name}-01-start.png` });
 
     if (width < 600) {

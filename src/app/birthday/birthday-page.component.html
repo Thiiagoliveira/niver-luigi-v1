@@ -1,4 +1,4 @@
-<main #journey class="journey" id="aventura">
+<main #journey class="journey" id="aventura" [style.--mobile-journey-scale]="mobileJourneyScrollScale">
   <div #stage class="stage" [class.reduced-motion]="reducedMotion()" [attr.data-phase]="state().phase"
     [attr.data-progress]="state().progress" [attr.data-camera]="state().camera">
     <a class="skip-link" href="#controles">Ir para os controles da aventura</a>
@@ -37,6 +37,7 @@
           <h2>A próxima fase:<br><em>celebrar juntos.</em></h2>
           <p class="description">Você está convidado para a aventura do Luigi!</p>
           <p class="party-footnote">O grande dia está ganhando forma. E você faz parte dele.</p>
+          <app-rsvp />
         </div>
         <span class="scene-number" aria-hidden="true">MUNDO<br><b>02</b></span>
         <app-green-pipe [x]="metrics().secondPipe" [ground]="metrics().ground" [width]="metrics().pipeWidth" [height]="metrics().pipeHeight" />

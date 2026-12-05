@@ -1,0 +1,59 @@
+<div class="organization">
+  <header class="admin-header">
+    <a routerLink="/" class="brand" aria-label="Voltar ao convite do Luigi"><span class="brand-mark">L</span><span>Luigi<small>ORGANIZAÇÃO DA FESTA</small></span></a>
+    <a routerLink="/" class="invite-link">Ver convite</a>
+  </header>
+
+  <main id="organizacao" class="admin-main">
+    <div class="page-heading">
+      <div><p class="eyebrow">NOSSA LISTA PARA O GRANDE DIA</p><h1>Quem vem para <em>a aventura.</em></h1><p class="description">Cada presença faz essa festa ficar mais especial.</p></div>
+      <button class="refresh" type="button" [disabled]="loading()" (click)="reload()"><span aria-hidden="true">↻</span>{{ loading() ? 'Atualizando…' : 'Atualizar lista' }}</button>
+    </div>
+
+    @if (error()) {
+      <div class="error" role="alert"><span>{{ error() }}</span><button type="button" (click)="reload()" [disabled]="loading()">Tentar novamente</button></div>
+    }
+
+    <section class="stats" aria-label="Resumo das presenças" [attr.aria-busy]="loading()">
+      <article class="stat total"><div class="stat-label"><span>Total de pessoas</span><span aria-hidden="true">✦</span></div><strong data-testid="total">{{ data() ? (data()!.resumo.total | number:'1.0-0':'pt-BR') : '—' }}</strong><p>Para celebrar com o Luigi</p></article>
+      <article class="stat"><div class="stat-label"><span>Adultos</span><span class="stat-symbol" aria-hidden="true">A</span></div><strong data-testid="adultos">{{ data() ? (data()!.resumo.adultos | number:'1.0-0':'pt-BR') : '—' }}</strong><p>Responsáveis e acompanhantes</p></article>
+      <article class="stat children"><div class="stat-label"><span>Crianças</span><span class="stat-symbol" aria-hidden="true">C</span></div><strong data-testid="criancas">{{ data() ? (data()!.resumo.criancas | number:'1.0-0':'pt-BR') : '—' }}</strong><p>Pequenos convidados da aventura</p></article>
+    </section>
+    <p class="count-note">Cada confirmação principal conta como um adulto. Os acompanhantes seguem o tipo informado no convite.</p>
+
+    <section class="guest-panel" aria-labelledby="guest-list-title" [attr.aria-busy]="loading()">
+      <div class="list-heading"><div><h2 id="guest-list-title">Lista de convidados</h2><p>Todos que confirmaram presença, incluindo acompanhantes.</p></div>@if (data()) {<span class="group-count">{{ data()!.resumo.confirmacoes }} {{ data()!.resumo.confirmacoes === 1 ? 'convite confirmado' : 'convites confirmados' }}</span>}</div>
+      <div class="filters">
+        <label class="search"><span class="sr-only">Buscar por nome ou responsável</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="Buscar por nome ou responsável" [ngModel]="query()" (ngModelChange)="query.set($event)"></label>
+        <div class="type-filters" role="group" aria-label="Filtrar por tipo">
+          <button type="button" [attr.aria-pressed]="type() === 'todos'" (click)="type.set('todos')">Todos</button>
+          <button type="button" [attr.aria-pressed]="type() === 'adulto'" (click)="type.set('adulto')">Adultos</button>
+          <button type="button" [attr.aria-pressed]="type() === 'crianca'" (click)="type.set('crianca')">Crianças</button>
+        </div>
+      </div>
+
+      @if (loading() && !data()) {
+        <div class="empty" role="status"><span class="empty-symbol" aria-hidden="true">✦</span><h3>Preparando nossa lista…</h3><p>Buscando as confirmações da festa.</p></div>
+      } @else if (!data() && error()) {
+        <div class="empty"><h3>A lista ainda não foi carregada</h3><p>Tente novamente para consultar as presenças.</p></div>
+      } @else if (data() && data()!.pessoas.length === 0) {
+        <div class="empty"><span class="empty-symbol" aria-hidden="true">✦</span><h3>A aventura está só começando</h3><p>Assim que alguém confirmar presença, o nome aparecerá aqui.</p></div>
+      } @else if (people().length === 0) {
+        <div class="empty" role="status"><h3>Nenhum convidado encontrado</h3><p>Tente outro nome ou remova os filtros.</p><button class="clear" type="button" (click)="clearFilters()">Limpar filtros</button></div>
+      } @else {
+        <div class="list-columns" aria-hidden="true"><span>Convidado</span><span>Tipo</span><span>Convite de</span></div>
+        <ul class="people-list" aria-label="Pessoas confirmadas">
+          @for (person of people(); track person.id) {
+            <li class="person-row">
+              <div class="person-name"><span class="avatar" [class.child-avatar]="person.tipo === 'crianca'" aria-hidden="true">{{ person.nome.slice(0, 1) }}{{ person.sobrenome.slice(0, 1) }}</span><div><strong>{{ person.nome }} {{ person.sobrenome }}</strong><small>{{ person.principal ? 'Confirmação principal' : 'Acompanhante' }}</small></div></div>
+              <span class="type-badge" [class.child]="person.tipo === 'crianca'">{{ person.tipo === 'crianca' ? 'Criança' : 'Adulto' }}</span>
+              <span class="responsible"><span class="mobile-label">Convite de </span>{{ person.responsavel }}</span>
+            </li>
+          }
+        </ul>
+      }
+      <footer class="list-footer"><span aria-live="polite">{{ people().length }} {{ people().length === 1 ? 'pessoa na lista' : 'pessoas na lista' }}</span>@if (updatedAt()) {<span>Atualizado às {{ updatedAt() | date:'HH:mm' }}</span>}</footer>
+    </section>
+    <footer class="page-footer"><span>Luigi · Uma aventura de aniversário</span><span>Feito de papel & encontros especiais.</span></footer>
+  </main>
+</div>

@@ -6,14 +6,18 @@
   "scripts": {
     "start": "ng serve --host 0.0.0.0",
     "build": "ng build",
-    "test": "tsx --test src/app/birthday/journey.test.ts",
-    "test:browser": "tsx scripts/check-browser.ts"
+    "test": "tsx --test src/app/birthday/journey.test.ts src/app/birthday/rsvp.test.ts src/app/admin/organization.test.ts",
+    "test:browser": "tsx scripts/check-browser.ts",
+    "test:rsvp:browser": "tsx scripts/check-rsvp-browser.ts",
+    "test:admin:browser": "tsx scripts/check-admin-browser.ts"
   },
   "dependencies": {
     "@angular/common": "19.2.25",
     "@angular/compiler": "19.2.25",
     "@angular/core": "19.2.25",
+    "@angular/forms": "19.2.25",
     "@angular/platform-browser": "19.2.25",
+    "@angular/router": "19.2.25",
     "rxjs": "~7.8.2",
     "tslib": "^2.8.1",
     "zone.js": "~0.15.1"

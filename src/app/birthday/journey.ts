@@ -33,6 +33,36 @@ export interface SceneMetrics {
 
 export const clamp = (n: number, min = 0, max = 1): number => Math.min(max, Math.max(min, n));
 export const range = (p: number, start: number, end: number): number => clamp((p - start) / (end - start));
+
+const MOBILE_WALK_SCROLL_FACTOR = 0.4;
+export const MOBILE_JOURNEY_SCROLL_SCALE = 1 - (1 - MOBILE_WALK_SCROLL_FACTOR)
+  * (STAGES.approach - STAGES.walk + STAGES.finish - STAGES.landed);
+
+/** Walking takes less scrolling on phones; the canonical choreography stays intact. */
+export function scrollProgressForJourney(progress: number, width: number): number {
+  const p = clamp(progress);
+  if (width > 600) return p;
+  const walking = clamp(p - STAGES.walk, 0, STAGES.approach - STAGES.walk)
+    + clamp(p - STAGES.landed, 0, STAGES.finish - STAGES.landed);
+  return (p - (1 - MOBILE_WALK_SCROLL_FACTOR) * walking) / MOBILE_JOURNEY_SCROLL_SCALE;
+}
+
+const MOBILE_PROGRESS_STOPS = [0, STAGES.walk, STAGES.approach, STAGES.landed, STAGES.finish, 1]
+  .map(progress => ({ journey: progress, scroll: scrollProgressForJourney(progress, 390) }));
+
+export function journeyProgressForScroll(progress: number, width: number): number {
+  const p = clamp(progress);
+  if (width > 600) return p;
+  for (let index = 1; index < MOBILE_PROGRESS_STOPS.length; index++) {
+    const before = MOBILE_PROGRESS_STOPS[index - 1];
+    const after = MOBILE_PROGRESS_STOPS[index];
+    if (p <= after.scroll) {
+      return before.journey + (p - before.scroll) / (after.scroll - before.scroll) * (after.journey - before.journey);
+    }
+  }
+  return 1;
+}
+
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 

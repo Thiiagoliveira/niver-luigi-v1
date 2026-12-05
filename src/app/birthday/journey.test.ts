@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { getJourney, sceneMetrics, STAGES } from './journey';
+import { getJourney, journeyProgressForScroll, MOBILE_JOURNEY_SCROLL_SCALE, sceneMetrics, scrollProgressForJourney, STAGES } from './journey';
 
 for (const [width, height] of [[1440, 900], [390, 844], [320, 568], [1920, 1080]]) {
   const m = sceneMetrics(width, height);
@@ -42,4 +42,33 @@ test('clamps browser overscroll to the beginning and end', () => {
   const m = sceneMetrics(1440, 900);
   assert.deepEqual(getJourney(-0.2, m), getJourney(0, m));
   assert.deepEqual(getJourney(1.2, m), getJourney(1, m));
+});
+
+test('mobile walking uses 60% less scrolling while jumps, pipes and camera keep their distance', () => {
+  for (const width of [320, 390, 600]) {
+    const span = (start: number, end: number): number =>
+      (scrollProgressForJourney(end, width) - scrollProgressForJourney(start, width)) * MOBILE_JOURNEY_SCROLL_SCALE;
+    for (const [start, end] of [[STAGES.walk, STAGES.approach], [STAGES.landed, STAGES.finish]]) {
+      assert.ok(Math.abs(span(start, end) / (end - start) - 0.4) < 1e-12);
+    }
+    for (const [start, end] of [[0, STAGES.walk], [STAGES.approach, STAGES.onPipe], [STAGES.sink, STAGES.hidden], [STAGES.camera, STAGES.cameraEnd], [STAGES.emerge, STAGES.emerged], [STAGES.leave, STAGES.landed], [STAGES.finish, 1]]) {
+      assert.ok(Math.abs(span(start, end) - (end - start)) < 1e-12);
+    }
+  }
+});
+
+test('mobile scroll mapping stays continuous, increasing and reversible through every phase', () => {
+  for (const width of [320, 390, 600, 601, 1440]) {
+    let previous = -1;
+    for (let step = 0; step <= 1000; step++) {
+      const progress = step / 1000;
+      const scroll = scrollProgressForJourney(progress, width);
+      assert.ok(scroll > previous);
+      assert.ok(Math.abs(journeyProgressForScroll(scroll, width) - progress) < 1e-12);
+      if (width > 600) assert.equal(scroll, progress);
+      previous = scroll;
+    }
+    assert.equal(journeyProgressForScroll(-1, width), 0);
+    assert.equal(journeyProgressForScroll(2, width), 1);
+  }
 });
