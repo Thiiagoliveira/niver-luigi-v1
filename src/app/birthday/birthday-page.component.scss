@@ -1,6 +1,6 @@
 :host { display:block; }
-.journey { position:relative; height:680svh; }
-.stage { position:sticky; top:0; height:100svh; overflow:hidden; isolation:isolate; background:#f6f4e7; }
+.journey { position:relative; height:680svh; overflow-anchor:none; }
+.stage { position:sticky; top:0; height:var(--stage-height,100vh); height:100dvh; overflow:hidden; isolation:isolate; background:#f6f4e7; }
 .skip-link { position:absolute; z-index:200; left:20px; top:10px; padding:12px 18px; background:#fff9df; color:#224a36; transform:translateY(-200%); }.skip-link:focus { transform:translateY(0); }
 .masthead { position:absolute; top:0; left:0; right:0; height:99px; display:flex; align-items:center; justify-content:space-between; padding:0 4.1%; z-index:100; }
 .brand { display:flex; gap:11px; align-items:center; text-align:left; }

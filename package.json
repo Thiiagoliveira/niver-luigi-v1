@@ -9,7 +9,8 @@
     "test": "tsx --test src/app/birthday/journey.test.ts src/app/birthday/rsvp.test.ts src/app/admin/organization.test.ts",
     "test:browser": "tsx scripts/check-browser.ts",
     "test:rsvp:browser": "tsx scripts/check-rsvp-browser.ts",
-    "test:admin:browser": "tsx scripts/check-admin-browser.ts"
+    "test:admin:browser": "tsx scripts/check-admin-browser.ts",
+    "test:mobile:pipe": "tsx scripts/check-mobile-pipe.ts"
   },
   "dependencies": {
     "@angular/common": "19.2.25",

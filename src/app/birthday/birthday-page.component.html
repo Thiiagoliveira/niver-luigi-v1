@@ -1,6 +1,6 @@
 <main #journey class="journey" id="aventura" [style.--mobile-journey-scale]="mobileJourneyScrollScale">
   <div #stage class="stage" [class.reduced-motion]="reducedMotion()" [attr.data-phase]="state().phase"
-    [attr.data-progress]="state().progress" [attr.data-camera]="state().camera">
+    [attr.data-progress]="state().progress" [attr.data-camera]="state().camera" [attr.data-auto-pipe]="autoPipe()">
     <a class="skip-link" href="#controles">Ir para os controles da aventura</a>
     <header class="masthead">
       <button class="brand" (click)="goTo(0)" aria-label="Voltar ao início da aventura">

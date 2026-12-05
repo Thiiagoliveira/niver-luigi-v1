@@ -48,9 +48,13 @@ A versão de produção fica em `dist/luigi/browser/`. Imagens, fontes e sprites
 | 81,5–98% | Caminhada para a direita |
 | 98–100% | Luigi chega à festa e permanece parado dando joinha |
 
-Posições e quadros são funções do progresso, sem acumular movimento por tempo. A rolagem inversa refaz o trajeto. O `requestAnimationFrame` só aplica o estado e restaura a pose de repouso quando o scroll para; nenhum timer avança a aventura. Durante o movimento de câmera, os dois personagens estão integralmente recortados dentro dos canos.
+Posições e quadros são funções do progresso, sem acumular movimento por tempo. A rolagem inversa refaz o trajeto. Durante o movimento de câmera, os dois personagens estão integralmente recortados dentro dos canos. A única etapa que avança automaticamente é a passagem pelo cano no celular, descrita abaixo; fora dela, o personagem acompanha o scroll e para quando ele termina.
 
 No celular (até 600 px), as duas caminhadas precisam de 60% menos rolagem, para o Luigi chegar mais rápido ao primeiro cano e à festa. Somente esses dois trechos são comprimidos: os saltos, a entrada e a saída dos canos e a descida da câmera mantêm seu espaço de rolagem. O percurso total ocupa cerca de 694 alturas de tela; o mínimo para telas baixas também é ajustado na mesma proporção. A coreografia, as posições dos personagens e os atalhos continuam iguais. Uma suavização curta acompanha a posição real do scroll e sua inércia nativa, em ambos os sentidos, sem interceptar o toque. Ela é desativada em modo de movimento reduzido. Os controles têm áreas de toque de pelo menos 44 px de altura e o rodapé respeita a área segura inferior do aparelho.
+
+Ao começar a descer no primeiro cano, um gesto de avanço inicia a passagem automática até Luigi sair do segundo cano e pousar no chão (`STAGES.sink` até `STAGES.landed`). Na volta, ao começar a entrar no cano da festa, a mesma sequência roda em sentido contrário: ele desce, a câmera sobe, ele sai do primeiro cano e pousa no chão do cenário inicial (`STAGES.emerged` até `STAGES.approach`). Cada sentido dura cerca de 2,4 segundos, proporcionalmente menos quando já começou, e usa um único `requestAnimationFrame` para mover o scroll real. Depois do pouso, a caminhada volta a depender do visitante. Vale para telas de até 600 px ou ponteiro de toque, inclusive celulares exibindo layout de computador. Um novo toque, roda do mouse ou tecla de navegação interrompe o trecho; cada sentido só pode disparar outra vez depois de voltar para antes da respectiva entrada. Abrir/restaurar a página dentro do cano não inicia a passagem. Os atalhos de início e festa têm prioridade; o atalho de entrada completa a passagem no celular. Em movimento reduzido, o destino é aplicado imediatamente. Ocultar a aba ou sair da página cancela a animação.
+
+O cenário usa `100dvh` para acompanhar a barra do navegador, com fallback de altura para navegadores antigos. Os controles ficam no fundo da área visível, sem uma faixa externa quando a barra recolhe. Mudanças de altura e orientação preservam a etapa atual, inclusive durante a passagem. O zoom por pinça não redimensiona o cenário. Se o teclado alterar a altura com o formulário aberto, o cenário atrás do diálogo fica congelado até fechá-lo.
 
 Os convidados dançam continuamente com o salão visível, mesmo quando o scroll parar. Ao completar a caminhada, Luigi permanece parado com a pose frontal de joinha de *Paper Mario: The Origami King*. A posição dele na fase e a câmera permanecem determinadas pelo scroll. Ao rolar para trás, ele sai da pose de chegada e retoma a caminhada.
 
@@ -103,6 +107,8 @@ npm run test:browser
 O teste usa Chromium isolado em 1440 × 900, 390 × 844 e 320 × 568. Verifica sprites/fontes, scroll real com roda do mouse e gesto de toque emulado, repouso ao parar, direção ao voltar, máscaras, posição da câmera, saída, atalhos e largura da página. Também verifica o joinha estático de Luigi ao lado dos quatro convidados dançando, pausa/retomada, retorno do joinha à caminhada, suspensão fora da cena e redução de movimento. Capturas das etapas ficam em `test-results/`.
 
 O teste móvel cobre dimensões responsivas; a interação por toque deve ser conferida também no dispositivo desejado. As informações definitivas de data e local da festa ainda precisam ser preenchidas.
+
+Execute `npm run test:mobile:pipe` para verificar a passagem automática com roda e gesto de toque, pouso, interrupção, retorno, atalhos, movimento reduzido, mudanças de altura, orientação, zoom e formulário. O teste inclui telas de 390 e 320 px, um celular com layout largo e desktop. As mudanças de viewport são simuladas: a barra do Chrome Android expandida/recolhida ainda precisa ser conferida no aparelho real.
 
 ## Confirmação de presença
 

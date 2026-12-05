@@ -69,9 +69,10 @@ try {
     // Real wheel input must advance both the position and the walking cycle.
     await scrollTo(page, 0.12);
     await page.mouse.wheel(0, 80);
-    await page.waitForTimeout(45);
-    const walkingFrame = Number(await page.locator('.world-one .actor').getAttribute('data-frame'));
-    assert.ok(walkingFrame >= 1 && walkingFrame <= 6);
+    await page.waitForFunction(() => {
+      const frame = Number(document.querySelector('.world-one .actor')?.getAttribute('data-frame'));
+      return frame >= 1 && frame <= 6;
+    }, undefined, { timeout: 1500 });
     await page.waitForFunction(() => document.querySelector('.world-one .actor')?.getAttribute('data-frame') === '0', undefined, { timeout: 2000 });
     assert.equal(await page.locator('.world-one .actor').getAttribute('data-frame'), '0');
 
